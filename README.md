@@ -1,13 +1,12 @@
 # VENOM SYMBIOTE: MOBILE STREET CHAOS 2
 
-A touch-only 3D action / open-world game (Next.js App Router + three.js + PostgreSQL via Drizzle).
+A touch-only 3D action / open-world game (Next.js App Router + three.js + Netlify Database (Postgres) via Drizzle).
 Built for phones and tablets: virtual joystick, drag-to-look camera, right-thumb ability buttons, bottom-sheet modals.
 
 ## Run it
 ```bash
 npm install
-npx drizzle-kit push             # creates the players + ledger tables
-npm run build && npm run start   # or: npm run dev
+netlify dev                      # migrations in netlify/database/migrations are applied automatically
 ```
 Open the URL on a phone (same Wi-Fi: `http://<computer-ip>:3000`). Landscape is recommended; the game requests fullscreen + landscape lock on START.
 
@@ -23,7 +22,7 @@ Landing (START / MARKETPLACE / COIN TOP-UP, coin balance) -> Loading screen (rea
 - Eating civilians and causing chaos raises the Wanted level -> police cruisers + officers appear.
 
 ## Architecture (`src/`)
-- `app/api/profile/route.ts` - authoritative wallet API (buy / equip / top-up / mission reward) on Postgres; `db/schema.ts` (`players`, `ledger`).
+- `app/api/profile/route.ts` - authoritative wallet API (buy / equip / top-up / mission reward) on Netlify Database; `app/api/health/route.ts` - DB health check. Schema lives in `/db/schema.ts` (`players`, `ledger`); after changing it run `npx drizzle-kit generate --name <change>`.
 - `game/catalog.ts` - skins and prices (250 / 500 / 850 / 1200 / 2000), coin packs, missions. `game/economy.ts` - pure economy rules (shared by server + offline fallback).
 - `game/engine.ts` - renderer, game loop, player, abilities, NPC / police / traffic AI, wanted system, missions, Venom 1 boss.
 - `game/cutscenes.ts` - Cutscene Manager scripts: intro, wake, meet, kill, ending (timeline driven, skippable).
